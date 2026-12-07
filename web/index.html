@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AevumPayShield — Scoped Session-Key & ERC-8004 Agent Vault (QDay Aevum)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./contracts-config.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4" stroke="#10b981"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            AevumPayShield
+            <span class="badge badge-cyan">QDay Aevum · Chain 44005</span>
+            <span id="pauseBadge" class="pill pill-paused" style="display:none;"><span class="dot"></span>VAULT PAUSED</span>
+          </div>
+          <div class="brand-sub">Least-Privilege Scoped Session Keys &amp; ERC-8004 Autonomous Agent Payment Vault for <span class="mono">tUSD8</span></div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="group" aria-label="Execution Mode">
+          <button id="btnModeSim" class="mode-btn active" type="button">Live Simulation Mode</button>
+          <button id="btnModeLive" class="mode-btn" type="button">Testnet Wallet (44005)</button>
+        </div>
+        <span id="modeStatusPill" class="pill pill-sim"><span class="dot"></span>SIMULATION MODE · READY</span>
+        <button id="btnConnectWallet" class="btn btn-primary btn-sm" type="button" style="display:none;">Connect MetaMask</button>
+        <button id="btnHeaderPause" class="btn btn-danger btn-sm" type="button">Emergency Pause</button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Vault Telemetry">
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Vault tUSD8 Treasury</span><span class="badge badge-ok">6 Decimals</span></div>
+        <div id="kpiVaultBal" class="kpi-val">5,000.00 tUSD8</div>
+        <div class="kpi-sub">Token <span class="mono">0x4565...3483</span> · Multi-Owner Protected</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>ERC-8004 Active Agents</span><span id="kpiTrustBadge" class="badge badge-cyan">5,010 bps Trust</span></div>
+        <div id="kpiAgentsCount" class="kpi-val">2 Registered</div>
+        <div class="kpi-sub">On-chain capability metadata &amp; feedback channel</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Session Daily Allowance</span><span id="kpiSessionStatus" class="badge badge-ok">Active Key</span></div>
+        <div id="kpiDailyRemaining" class="kpi-val">170.00 / 250.00 tUSD8</div>
+        <div id="kpiSessionSub" class="kpi-sub">Rolling 24h cap · Max 100.00 tUSD8/tx</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>Audit Receipts &amp; Blocks</span><span class="badge badge-warn">Zero-Bypass</span></div>
+        <div id="kpiReceiptsCount" class="kpi-val">1 Settled · 2 Blocked</div>
+        <div class="kpi-sub">Immutable <span class="mono">AgentPaymentExecuted</span> logs</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar" aria-label="Dashboard Sections">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="overview" type="button">
+          1. Vault &amp; ERC-8004 Registry <span id="tabBadgeAgents" class="tab-badge">2</span>
+        </button>
+        <button class="tab-btn" data-tab="policy" type="button">
+          2. Session Policy &amp; Autonomous Tx <span id="tabBadgeKeys" class="tab-badge">2</span>
+        </button>
+        <button class="tab-btn" data-tab="audit" type="button">
+          3. Kill-Switch &amp; Audit Trail <span id="tabBadgeAudit" class="tab-badge">5</span>
+        </button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a class="btn btn-sm" href="https://faucet.qday.info" target="_blank" rel="noreferrer">QDay Faucet ↗</a>
+        <a class="btn btn-sm" href="https://explorer-test.qday.info" target="_blank" rel="noreferrer">Aevum Explorer ↗</a>
+      </div>
+    </nav>
+
+    <!-- TAB 1: VAULT & ERC-8004 REGISTRY -->
+    <section id="panel-overview" class="panel active">
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Multi-Owner tUSD8 Treasury Vault</div>
+                <div class="card-sub">Holders deposit tUSD8 and co-govern autonomous AI spend policies</div>
+              </div>
+              <span class="badge badge-ok">ReentrancyGuard + SafeERC20</span>
+            </div>
+
+            <div class="kv-row">
+              <span class="kv-k">Network / Chain ID</span>
+              <span class="mono">QDay Aevum Testnet (44005 / 0xabe5)</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k">tUSD8 Contract</span>
+              <a class="mono" href="https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483" target="_blank" rel="noreferrer">0x45656983...233483 ↗</a>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k">Vault Contract</span>
+              <span id="vaultAddrLabel" class="mono">SimVault (0xAe74...91B2)</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k">Registry Contract</span>
+              <span id="registryAddrLabel" class="mono">SimERC8004 (0x8004...C410)</span>
+            </div>
+
+            <div style="margin-top:12px;">
+              <label class="field-label split"><span>Co-Owners (<span id="ownerCountLabel">2</span>)</span><span>Any owner can revoke keys or pause</span></label>
+              <div id="ownersList" class="chip-row"></div>
+            </div>
+
+            <div class="form-row-2" style="margin-top:14px;">
+              <div>
+                <label class="field-label" for="depositAmtInput">Deposit tUSD8 to Vault</label>
+                <div style="display:flex; gap:8px;">
+                  <input id="depositAmtInput" class="input mono" type="number" min="1" step="10" value="500" />
+                  <button id="btnDeposit" class="btn btn-emerald" type="button">Deposit</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="newOwnerInput">Add Co-Owner Address</label>
+                <div style="display:flex; gap:8px;">
+                  <input id="newOwnerInput" class="input mono" type="text" placeholder="0x..." value="0x70997970C51812dc3A010C7d01b50e0d17dc79C8" />
+                  <button id="btnAddOwner" class="btn" type="button">Add</button>
+                </div>
+              </div>
+            </div>
+            <div id="overviewFeedback" class="feedback-banner"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Register New ERC-8004 AI Agent</div>
+                <div class="card-sub">Binds on-chain capability hash &amp; verifiable trust score to an owner</div>
+              </div>
+            </div>
+            <form id="registerAgentForm" class="form-grid">
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="agentNameInput">Agent Name</label>
+                  <input id="agentNameInput" class="input" type="text" required value="AlphaRail Cloud Ops Bot" />
+                </div>
+                <div>
+                  <label class="field-label" for="agentUriInput">ERC-8004 Metadata URI</label>
+                  <input id="agentUriInput" class="input mono" type="text" required value="ipfs://bafybeiaevum8004/cloud-ops.json" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="agentCapInput">Capability Specification (hashed to <span class="mono">capabilityHash</span>)</label>
+                <input id="agentCapInput" class="input mono" type="text" required value="settlement:tUSD8;max-risk:low;scope:rpc-and-gpu-vendors" />
+              </div>
+              <button class="btn btn-primary" type="submit">Register ERC-8004 Agent Identity</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ERC-8004 Agent Identity &amp; Trust Registry</div>
+              <div class="card-sub">Trust score updates (+10 bps) on verified settlements; deactivating halts all linked keys</div>
+            </div>
+            <span class="badge badge-cyan">ERC-8004 Standard</span>
+          </div>
+          <div id="agentsList" class="list-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SESSION POLICY & AUTONOMOUS TX -->
+    <section id="panel-policy" class="panel">
+      <div class="two-col-equal">
+        <!-- Mint Scoped Session Key -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Mint Least-Privilege Scoped Session Key</div>
+              <div class="card-sub">Hard-bounded spend authority enforced by <span class="mono">AevumPayShieldVault.sol</span></div>
+            </div>
+            <span class="badge badge-cyan">Zero Over-Privilege</span>
+          </div>
+
+          <form id="grantSessionForm" class="form-grid">
+            <div class="form-row-2">
+              <div>
+                <label class="field-label" for="policyAgentSelect">Target ERC-8004 Agent</label>
+                <select id="policyAgentSelect" class="input"></select>
+              </div>
+              <div>
+                <label class="field-label" for="policyKeyInput">Session Key Public Address</label>
+                <input id="policyKeyInput" class="input mono" type="text" value="0xA91e4B0C1732f98A54c03C11f8B32a9088E1C904" required />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label split" for="maxPerTxSlider">
+                <span>Max Spend Per Transaction (<span class="mono">maxPerTx</span>)</span>
+                <span id="maxPerTxReadout" class="mono" style="color:var(--cyan);">100.00 tUSD8</span>
+              </label>
+              <input id="maxPerTxSlider" type="range" min="5" max="500" step="5" value="100" />
+            </div>
+
+            <div>
+              <label class="field-label split" for="dailyLimitSlider">
+                <span>Rolling 24h Daily Cap (<span class="mono">dailyLimit</span>)</span>
+                <span id="dailyLimitReadout" class="mono" style="color:var(--emerald);">250.00 tUSD8</span>
+              </label>
+              <input id="dailyLimitSlider" type="range" min="10" max="1000" step="10" value="250" />
+            </div>
+
+            <div class="form-row-2">
+              <div>
+                <label class="field-label" for="ttlSelect">Session Key TTL Expiry (<span class="mono">expiresAt</span>)</label>
+                <select id="ttlSelect" class="input">
+                  <option value="3600">1 Hour (3,600s)</option>
+                  <option value="86400">24 Hours (86,400s)</option>
+                  <option value="604800" selected>7 Days (604,800s)</option>
+                  <option value="2592000">30 Days (2,592,000s)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="whitelistInput">Allowed Recipients Whitelist (CSV)</label>
+                <input id="whitelistInput" class="input mono" type="text" value="0x90F79bf6EB2c4f870365E785982E1f101E93b906,0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65" required />
+              </div>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Mint Scoped Session Key Policy</button>
+          </form>
+          <div id="policyFeedback" class="feedback-banner"></div>
+        </div>
+
+        <!-- Autonomous Payment Runner & Prompt Injection Tester -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Autonomous AI Agent Payment &amp; Threat Guard</div>
+              <div class="card-sub">Execute scoped <span class="mono">tUSD8</span> transfers or inject adversarial prompt-injection payloads</div>
+            </div>
+            <span class="badge badge-ok">CEI + Guarded</span>
+          </div>
+
+          <form id="execPaymentForm" class="form-grid">
+            <div class="form-row-2">
+              <div>
+                <label class="field-label" for="execSessionSelect">Signing Session Key</label>
+                <select id="execSessionSelect" class="input mono"></select>
+              </div>
+              <div>
+                <label class="field-label" for="execAmountInput">Payment Amount (tUSD8)</label>
+                <input id="execAmountInput" class="input mono" type="number" min="0.01" step="0.5" value="45" required />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="execRecipientSelect">Recipient Address</label>
+              <select id="execRecipientSelect" class="input mono">
+                <option value="0x90F79bf6EB2c4f870365E785982E1f101E93b906">0x90F7...b906 (Whitelisted · Cloud GPU Vendor)</option>
+                <option value="0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65">0x15d3...6A65 (Whitelisted · RPC Data Oracle)</option>
+                <option value="0xDEAD00000000000000000000000000000000BEEF">0xDEAD...BEEF (UNTRUSTED · Prompt-Injection Drainer)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="execMemoInput">Invoice / Task Memo (hashed into <span class="mono">memoHash</span>)</label>
+              <input id="execMemoInput" class="input mono" type="text" value="inv-2026-qday-042:aevum-inference-batch" required />
+            </div>
+
+            <button class="btn btn-emerald" type="submit">Execute Autonomous tUSD8 Payment</button>
+          </form>
+
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+            <div class="card-title" style="font-size:13px;">Adversarial Prompt-Injection Simulator (1-Click Security Proof)</div>
+            <div class="card-sub">Demonstrates deterministic on-chain reverts when an AI agent is tricked</div>
+            <div class="attack-grid">
+              <button id="btnAttackPerTx" class="btn btn-amber btn-sm" type="button">Exceed Per-Tx Cap</button>
+              <button id="btnAttackDaily" class="btn btn-amber btn-sm" type="button">Exceed 24h Cap</button>
+              <button id="btnAttackWhitelist" class="btn btn-danger btn-sm" type="button">Drain to Attacker</button>
+            </div>
+          </div>
+
+          <div id="execFeedback" class="feedback-banner"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KILL-SWITCH & AUDIT TRAIL -->
+    <section id="panel-audit" class="panel">
+      <div class="card kill-hero" style="margin-bottom:16px;">
+        <div class="card-header" style="margin-bottom:12px;">
+          <div>
+            <div class="card-title">1-Tx Instant Kill-Switch &amp; Session Key Control Deck</div>
+            <div class="card-sub">Any vault co-owner can instantly revoke a compromised key or freeze the entire vault in 1 transaction</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="btnTogglePauseDeck" class="btn btn-danger-solid btn-sm" type="button">Trigger Global Emergency Pause</button>
+            <button id="btnAdvance24h" class="btn btn-sm" type="button">Simulate +24h Window Reset</button>
+          </div>
+        </div>
+        <div id="sessionKeysDeck" class="two-col-equal"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Immutable On-Chain Audit Receipt Ledger (<span class="mono">AgentPaymentExecuted</span> &amp; Security Events)</div>
+            <div class="card-sub">Every autonomous payment and blocked threat emits a verifiable receipt with <span class="mono">memoHash</span> and Explorer tx link</div>
+          </div>
+          <button id="btnExportAudit" class="btn btn-sm" type="button">Export JSON Audit Log</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Event / Outcome</th>
+                <th>Agent</th>
+                <th>Session Key</th>
+                <th>Recipient</th>
+                <th>Amount</th>
+                <th>Memo Hash</th>
+                <th>Proof / Tx</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>AevumPayShield v1.0 · AlphaRail Studio (<span class="mono">@jesseforex42-a11y</span>) · MIT License</span>
+      <span>QDay Aevum Testnet (<span class="mono">chainId: 44005</span>) · <span class="mono">tUSD8: 0x456569838f1d43009A91ebA4263147Afd7233483</span></span>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

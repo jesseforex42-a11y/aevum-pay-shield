@@ -1,0 +1,21 @@
+{
+  "name": "aevumpayshield",
+  "version": "1.0.0",
+  "description": "AevumPayShield — Scoped Session-Key & ERC-8004 Autonomous AI Agent Payment Vault for tUSD8 on QDay Aevum",
+  "main": "scripts/deploy_aevum.mjs",
+  "scripts": {
+    "compile": "CI=true npx hardhat compile",
+    "test": "CI=true npx hardhat test",
+    "deploy:init": "node scripts/deploy_aevum.mjs --init-wallet",
+    "deploy:aevum": "node scripts/deploy_aevum.mjs",
+    "verify:e2e": "node scripts/verify_e2e_tx.mjs"
+  },
+  "author": "AlphaRail Studio (@jesseforex42-a11y)",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "ethers": "^6.13.5",
+    "hardhat": "^2.22.17",
+    "solc": "^0.8.24"
+  }
+}
