@@ -1,6 +1,6 @@
 # AevumPayShield
 
-**Least-Privilege Scoped Session-Key & ERC-8004 Autonomous AI Agent Payment Vault for `tUSD8` on QDay Aevum Testnet**
+**Least-Privilege Scoped Session-Key & ERC-8004-Inspired Autonomous AI Agent Payment Vault for `tUSD8` on QDay Aevum Testnet**
 
 Built for **DoraHacks — QDay Aevum Builder Challenge #1** by **AlphaRail Studio** (`@jesseforex42-a11y`).
 
@@ -103,21 +103,25 @@ npx http-server web -p 8080
 
 ---
 
-## Live Deployment on QDay Aevum Testnet (`Chain ID 44005`)
+## Live Deployment & Verification on QDay Aevum Testnet (`Chain ID 44005`)
 
-- **Interactive Live dApp:** https://jesseforex42-a11y.github.io/aevum-pay-shield/
+- **Interactive Live `ethers@6` dApp:** https://jesseforex42-a11y.github.io/aevum-pay-shield/
+  - Automatically syncs live QDay Aevum (`44005`) state (`vaultBalance`, `totalAgents`, `totalPaymentsExecuted`, `totalVolumeTransferred`, `getOwners`, `getSessionKeys`, `paused`, `getAgent`, and real decoded on-chain contract event logs) on page load via `ethers.JsonRpcProvider`.
+  - Supports MetaMask (`ethers.BrowserProvider`) signed on-chain transactions for all Vault & Registry actions (including ERC-20 `allowance` -> `approve` -> `deposit`), live read-only `eth_call` adversarial revert verification, and an explicitly labeled off-chain **Simulation Mode (Off-Chain Sandbox)** with zero fake hashes or links.
 - **1080p Demo Video:** https://jesseforex42-a11y.github.io/aevum-pay-shield/aevumpayshield_demo_1080p.mp4
 - **Network RPC:** `https://rpc-test.qday.info` (`chainId: 44005`)
-- **Official `tUSD8` Stablecoin:** [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483)
-- **`AgentIdentityRegistry` (ERC-8004):** [`0xC23ff4df7EC12c424Dba5698f95943Fc52cC692D`](https://explorer-test.qday.info/address/0xC23ff4df7EC12c424Dba5698f95943Fc52cC692D) ([Deploy Tx](https://explorer-test.qday.info/tx/0x6c9334697cd931389c427626e12e2f0ada5d7ed61992e125e2ae71150ef8a58a))
-- **`AevumPayShieldVault`:** [`0x8D0819dADDcB60544f7e89C29aB7174EE769fcA0`](https://explorer-test.qday.info/address/0x8D0819dADDcB60544f7e89C29aB7174EE769fcA0) ([Deploy Tx](https://explorer-test.qday.info/tx/0x58fffeec96649a8a2a24acf3c2c6b16838b77138bde15a91d23f407360927f50))
+- **Official `tUSD8` Stablecoin:** [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) (EIP-1967 FiatToken proxy, `6` decimals)
+- **`AgentIdentityRegistry` (ERC-8004-Inspired — Blockscout Verified):** [`0xC23ff4df7EC12c424Dba5698f95943Fc52cC692D`](https://explorer-test.qday.info/address/0xC23ff4df7EC12c424Dba5698f95943Fc52cC692D) ([Deploy Tx](https://explorer-test.qday.info/tx/0x6c9334697cd931389c427626e12e2f0ada5d7ed61992e125e2ae71150ef8a58a) · Block `#5171357`)
+- **`AevumPayShieldVault` (Blockscout Verified):** [`0x8D0819dADDcB60544f7e89C29aB7174EE769fcA0`](https://explorer-test.qday.info/address/0x8D0819dADDcB60544f7e89C29aB7174EE769fcA0) ([Deploy Tx](https://explorer-test.qday.info/tx/0x58fffeec96649a8a2a24acf3c2c6b16838b77138bde15a91d23f407360927f50) · Block `#5171362`)
 
 ### Verified Live On-Chain E2E Transactions (`2026-12-08`)
-1. **Register ERC-8004 Agent #1:** [`0xde26ad7f...7fc3d0d5`](https://explorer-test.qday.info/tx/0xde26ad7f2fe1445a2c00674294f5033c5c7b97158f778773a6aea5807fc3d0d5)
+1. **Register Agent #1 (`AevumPayShield E2E Agent`):** [`0xde26ad7f...7fc3d0d5`](https://explorer-test.qday.info/tx/0xde26ad7f2fe1445a2c00674294f5033c5c7b97158f778773a6aea5807fc3d0d5)
 2. **Authorize Vault on Registry:** [`0x3464318e...4292af70`](https://explorer-test.qday.info/tx/0x3464318ecba8135ac337180af978f0523c79a4fc614f6b48755befca4292af70)
 3. **Fund Ephemeral Session Key Gas:** [`0x45f21a01...16909277`](https://explorer-test.qday.info/tx/0x45f21a01a205d4cbda4fc68ea24c62ee66a8b589d50a7bed27a9720916909277)
 4. **Grant Scoped Session Key (`maxPerTx`, `dailyLimit`, `TTL`, `whitelist`):** [`0xad25ae54...2c341b53`](https://explorer-test.qday.info/tx/0xad25ae5404d462a6153e52c8991b2c8b5725abec34280e754bd0db942c341b53)
 5. **1-Tx Kill-Switch Revocation:** [`0x5278655f...ed34d91`](https://explorer-test.qday.info/tx/0x5278655f1eb51689ac0c63d8ec8db4eacd86d764dfa263d54f2846ff5ed34d91) + Verified post-revocation payment attempt cleanly reverted on-chain!
+
+> **Live `tUSD8` Vault Settlement Status:** Deployer `0x3F8466026921ea4cB52C4b35b9009a587f588a34` holds `3.976 tQDAY` and `0.0 tUSD8` (`tUSD8.mint` is minter-restricted and `faucet.qday.info` is Turnstile-gated). Full `tUSD8` deposit + `executeAgentPayment` settlement is proven across `8/8` Hardhat tests and awaits `0.5 tUSD8` deposited from Founder's funded wallet (`0xa452...c59`, holding `1 tUSD8`).
 
 ---
 
