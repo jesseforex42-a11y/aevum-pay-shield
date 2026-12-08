@@ -119,7 +119,8 @@ npx http-server web -p 8080
 2. **Authorize Vault on Registry:** [`0x3464318e...4292af70`](https://explorer-test.qday.info/tx/0x3464318ecba8135ac337180af978f0523c79a4fc614f6b48755befca4292af70)
 3. **Fund Ephemeral Session Key Gas:** [`0x45f21a01...16909277`](https://explorer-test.qday.info/tx/0x45f21a01a205d4cbda4fc68ea24c62ee66a8b589d50a7bed27a9720916909277)
 4. **Grant Scoped Session Key (`maxPerTx`, `dailyLimit`, `TTL`, `whitelist`):** [`0xad25ae54...2c341b53`](https://explorer-test.qday.info/tx/0xad25ae5404d462a6153e52c8991b2c8b5725abec34280e754bd0db942c341b53)
-5. **1-Tx Kill-Switch Revocation:** [`0x5278655f...ed34d91`](https://explorer-test.qday.info/tx/0x5278655f1eb51689ac0c63d8ec8db4eacd86d764dfa263d54f2846ff5ed34d91) + Verified post-revocation payment attempt cleanly reverted on-chain!
+5. **1-Tx Kill-Switch Revocation (E2E Key `0xdc37...8C1B`):** [`0x5278655f...ed34d91`](https://explorer-test.qday.info/tx/0x5278655f1eb51689ac0c63d8ec8db4eacd86d764dfa263d54f2846ff5ed34d91) + Verified post-revocation payment attempt cleanly reverted on-chain!
+6. **Grant Live Active Demo Session Key (`0x17eA...3A75`, `0.5 tUSD8/tx`, `2.0 tUSD8/day`, 90d TTL):** [`0x5b514a51...22be3c`](https://explorer-test.qday.info/tx/0x5b514a51dcd9c7f1e9cedc0b2aabf651a505a06c4eb200e22dd63cb40822be3c) (Block `#5175058`) — enables live zero-gas `eth_call` verification of `ExceedsPerTxLimit` and `RecipientNotWhitelisted` directly from the dApp while keeping revoked key `0xdc37...8C1B` visible in on-chain history!
 
 > **Live `tUSD8` Vault Settlement Status:** Deployer `0x3F8466026921ea4cB52C4b35b9009a587f588a34` holds `3.976 tQDAY` and `0.0 tUSD8` (`tUSD8.mint` is minter-restricted and `faucet.qday.info` is Turnstile-gated). Full `tUSD8` deposit + `executeAgentPayment` settlement is proven across `8/8` Hardhat tests and awaits `0.5 tUSD8` deposited from Founder's funded wallet (`0xa452...c59`, holding `1 tUSD8`).
 

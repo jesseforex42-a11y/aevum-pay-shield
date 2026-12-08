@@ -58,7 +58,8 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 14px;
   padding: 12px 18px;
   background: rgba(13, 20, 34, 0.88);
   backdrop-filter: blur(12px);
@@ -71,6 +72,12 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  flex: 1 1 300px;
+}
+
+.brand > div {
+  min-width: 0;
 }
 
 .brand-icon {
@@ -90,12 +97,14 @@ a:hover {
   letter-spacing: -0.02em;
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .brand-sub {
   font-size: 12px;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .topbar-actions {
@@ -103,6 +112,7 @@ a:hover {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .pill {
@@ -146,6 +156,8 @@ a:hover {
 
 .mode-switch {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -299,10 +311,16 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--border);
   padding-bottom: 10px;
+}
+
+.tabs-bar > div {
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .tabs {
@@ -361,14 +379,22 @@ a:hover {
 
 .two-col {
   display: grid;
-  grid-template-columns: 1.05fr 1.25fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
   gap: 18px;
   align-items: start;
 }
 
+.two-col > *,
+.two-col-equal > *,
+.form-row-2 > *,
+.form-grid > *,
+.list-stack > * {
+  min-width: 0;
+}
+
 .two-col-equal {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
@@ -378,6 +404,7 @@ a:hover {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px 18px;
+  min-width: 0;
 }
 
 .card + .card {
@@ -388,8 +415,13 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 12px;
+}
+
+.card-header > div {
+  min-width: 0;
 }
 
 .card-title {
@@ -434,6 +466,7 @@ label.field-label.split {
 .input,
 select.input {
   width: 100%;
+  min-width: 0;
   padding: 9px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
@@ -450,6 +483,7 @@ select.input {
 
 .mono {
   font-family: var(--font-mono);
+  overflow-wrap: anywhere;
 }
 
 input[type="range"] {
@@ -469,14 +503,21 @@ input[type="range"] {
   border: 1px solid var(--border);
   border-radius: 11px;
   padding: 13px 15px;
+  min-width: 0;
 }
 
 .item-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 6px;
+}
+
+.item-top > div {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .badge {
@@ -627,7 +668,8 @@ tr:hover td {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding: 7px 0;
   border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
   font-size: 12.5px;
@@ -655,6 +697,7 @@ tr:hover td {
   font-size: 12px;
   flex-wrap: wrap;
   gap: 10px;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1120px) {
@@ -663,14 +706,40 @@ tr:hover td {
   }
   .two-col,
   .two-col-equal {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 680px) {
+  .app-shell {
+    padding: 10px 12px 20px;
+  }
+  .topbar {
+    padding: 12px;
+  }
   .kpi-grid,
   .form-row-2,
   .attack-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mode-switch {
+    width: 100%;
+  }
+  .mode-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    white-space: normal;
+  }
+  .pill,
+  .btn,
+  .tab-btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .card {
+    padding: 14px;
+  }
+  .feedback-banner {
+    overflow-wrap: anywhere;
   }
 }

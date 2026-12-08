@@ -31,7 +31,8 @@
 2. **Authorize Vault on Registry (`setVaultAuthorization`):** [`0x3464318ecba8135ac337180af978f0523c79a4fc614f6b48755befca4292af70`](https://explorer-test.qday.info/tx/0x3464318ecba8135ac337180af978f0523c79a4fc614f6b48755befca4292af70)
 3. **Fund Ephemeral Session Key Gas (`tQDAY`):** [`0x45f21a01a205d4cbda4fc68ea24c62ee66a8b589d50a7bed27a9720916909277`](https://explorer-test.qday.info/tx/0x45f21a01a205d4cbda4fc68ea24c62ee66a8b589d50a7bed27a9720916909277)
 4. **Grant Scoped Session Key (`maxPerTx`, `dailyLimit`, `TTL`, `whitelist`):** [`0xad25ae5404d462a6153e52c8991b2c8b5725abec34280e754bd0db942c341b53`](https://explorer-test.qday.info/tx/0xad25ae5404d462a6153e52c8991b2c8b5725abec34280e754bd0db942c341b53)
-5. **1-Tx Kill-Switch Revocation (`revokeSessionKey`):** [`0x5278655f1eb51689ac0c63d8ec8db4eacd86d764dfa263d54f2846ff5ed34d91`](https://explorer-test.qday.info/tx/0x5278655f1eb51689ac0c63d8ec8db4eacd86d764dfa263d54f2846ff5ed34d91) — followed by verified on-chain revert on post-revocation payment attempt.
+5. **1-Tx Kill-Switch Revocation (`revokeSessionKey` for `0xdc37...8C1B`):** [`0x5278655f1eb51689ac0c63d8ec8db4eacd86d764dfa263d54f2846ff5ed34d91`](https://explorer-test.qday.info/tx/0x5278655f1eb51689ac0c63d8ec8db4eacd86d764dfa263d54f2846ff5ed34d91) — followed by verified on-chain revert on post-revocation payment attempt.
+6. **Grant Live Active Scoped Session Key (`0x17eA0C7D6b131921515b9cAB36014cDE038D3A75`, `maxPerTx = 0.50 tUSD8`, `dailyLimit = 2.00 tUSD8`, `90d` TTL, whitelisted `0x3F84...8a34`):** [`0x5b514a51dcd9c7f1e9cedc0b2aabf651a505a06c4eb200e22dd63cb40822be3c`](https://explorer-test.qday.info/tx/0x5b514a51dcd9c7f1e9cedc0b2aabf651a505a06c4eb200e22dd63cb40822be3c) (Block `#5175058`) — powers live read-only `eth_call` proofs of `ExceedsPerTxLimit` & `RecipientNotWhitelisted` while preserving revoked key `0xdc37...8C1B` in on-chain history.
 
 ---
 

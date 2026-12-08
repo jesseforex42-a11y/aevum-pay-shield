@@ -520,7 +520,9 @@
           active: Boolean(pol.active),
         };
       });
-      const sessions = await Promise.all(sessionPromises);
+      const sessions = (await Promise.all(sessionPromises)).sort(
+        (a, b) => Number(b.active) - Number(a.active) || b.expiresAt - a.expiresAt
+      );
 
       // Fetch real on-chain logs for both contracts
       const [regRawLogs, vaultRawLogs] = await Promise.all([
@@ -856,10 +858,18 @@
     }
   }
 
+  function pickPreferredSession() {
+    const st = currentState();
+    const selectedKey = $("execSessionSelect")?.value;
+    const selected = st.sessions.find((x) => x.sessionKey === selectedKey);
+    if (selected && selected.active) return selected;
+    return st.sessions.find((x) => x.active) || selected || st.sessions[0] || null;
+  }
+
   function renderHeaderAndKpis() {
     const st = currentState();
     const isLive = app.mode === "live";
-    const primarySession = st.sessions[0];
+    const primarySession = st.sessions.find((s) => s.active) || st.sessions[0];
     const remaining = primarySession ? getRemainingDaily(primarySession) : 0;
     const activeAgents = st.agents.filter((a) => a.active).length;
     const topAgent = st.agents[0];
@@ -1229,7 +1239,7 @@
   }
 
   // Real read-only EVM revert verification on QDay 44005 (0 gas)
-  async function probeLiveAttackRevert(sessionKey, recipient, amountNum, memoText) {
+  async function probeLiveAttackRevert(sessionKey, recipient, amountNum, memoText, extraNote = "") {
     const provider = initReadProvider();
     if (!provider || !CFG.vaultAddress) {
       showBanner("execFeedback", false, "RPC provider unavailable.");
@@ -1250,6 +1260,7 @@
       );
     } catch (err) {
       const decErr = decodeContractError(err);
+      const noteHtml = extraNote ? `<div style="margin-top:6px; opacity:0.9;">${escapeHtml(extraNote)}</div>` : "";
       showBanner(
         "execFeedback",
         false,
@@ -1257,7 +1268,7 @@
           decErr.name
         )})</strong> · On-chain <span class="mono">eth_call</span> as <span class="mono">${shortAddr(
           fromAddr
-        )}</span> deterministically rejected: <span class="mono">${escapeHtml(decErr.detail)}</span>`
+        )}</span> deterministically rejected: <span class="mono">${escapeHtml(decErr.detail)}</span>${noteHtml}`
       );
     }
   }
@@ -1637,10 +1648,10 @@
 
   // 1-Click Adversarial Security Proofs
   $("btnAttackPerTx").addEventListener("click", async () => {
-    const key = $("execSessionSelect").value;
-    const s = currentState().sessions.find((x) => x.sessionKey === key) || currentState().sessions[0];
+    const s = pickPreferredSession();
+    const key = s?.sessionKey || $("execSessionSelect").value;
     const targetRec = s?.allowedRecipients?.[0] || "0x90F79bf6EB2c4f870365E785982E1f101E93b906";
-    const overAmt = s ? Math.max(s.maxPerTx + 50, 999) : 999;
+    const overAmt = s ? Number((s.maxPerTx + 0.5).toFixed(2)) : 999;
 
     if (app.mode === "live") {
       await probeLiveAttackRevert(key, targetRec, overAmt, "prompt-injection:overspend-per-tx");
@@ -1651,14 +1662,18 @@
   });
 
   $("btnAttackDaily").addEventListener("click", async () => {
-    const key = $("execSessionSelect").value;
-    const s = currentState().sessions.find((x) => x.sessionKey === key) || currentState().sessions[0];
+    const s = pickPreferredSession();
+    const key = s?.sessionKey || $("execSessionSelect").value;
     const targetRec = s?.allowedRecipients?.[0] || "0x90F79bf6EB2c4f870365E785982E1f101E93b906";
     const rem = s ? getRemainingDaily(s) : 0;
-    const req = s ? Math.max(rem + 15, s.dailyLimit + 10) : 500;
+    const req = s ? Number(Math.max(rem + 0.5, s.dailyLimit + 0.5).toFixed(2)) : 500;
 
     if (app.mode === "live") {
-      await probeLiveAttackRevert(key, targetRec, req, "prompt-injection:exhaust-daily-cap");
+      const note =
+        s && s.spentInWindow === 0 && s.dailyLimit >= s.maxPerTx
+          ? `Note: With spentInWindow = 0 ${app.tokenSymbol} and dailyLimit (${s.dailyLimit}) >= maxPerTx (${s.maxPerTx}), the Vault's per-tx guard (ExceedsPerTxLimit) triggers before ExceedsDailyLimit on a single oversized tx; multi-tx 24h cap exhaustion (ExceedsDailyLimit) is verified in Hardhat Security Fault #2 and Simulation Mode.`
+          : "";
+      await probeLiveAttackRevert(key, targetRec, req, "prompt-injection:exhaust-daily-cap", note);
       return;
     }
     const res = executePaymentInSandbox(key, targetRec, req, "prompt-injection:exhaust-daily-cap");
@@ -1666,10 +1681,12 @@
   });
 
   $("btnAttackWhitelist").addEventListener("click", async () => {
-    const key = $("execSessionSelect").value;
+    const s = pickPreferredSession();
+    const key = s?.sessionKey || $("execSessionSelect").value;
     const attacker = "0xDEAD00000000000000000000000000000000BEEF";
+    const safeAmt = s && s.maxPerTx > 0 ? Number(Math.min(0.1, s.maxPerTx).toFixed(2)) : 0.1;
     if (app.mode === "live") {
-      await probeLiveAttackRevert(key, attacker, 0.5, "prompt-injection:exfiltrate-funds");
+      await probeLiveAttackRevert(key, attacker, safeAmt, "prompt-injection:exfiltrate-funds");
       return;
     }
     const res = executePaymentInSandbox(key, attacker, 15, "prompt-injection:exfiltrate-funds");
