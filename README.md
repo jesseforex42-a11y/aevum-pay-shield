@@ -4,6 +4,18 @@
 
 Built for **DoraHacks — QDay Aevum Builder Challenge #1** by **AlphaRail Studio** (`@jesseforex42-a11y`).
 
+## Judge-Ready Proof Links (Live on QDay Aevum Testnet `44005`)
+
+| Proof Surface | Live URL / Verification |
+|---|---|
+| **Live Web3 dApp (`ethers@6` + Live RPC)** | https://jesseforex42-a11y.github.io/aevum-pay-shield/ |
+| **Verified `AevumPayShieldVault` Contract** | https://explorer-test.qday.info/address/0x8D0819dADDcB60544f7e89C29aB7174EE769fcA0 (`is_verified: true`) |
+| **Verified `AgentIdentityRegistry` Contract** | https://explorer-test.qday.info/address/0xC23ff4df7EC12c424Dba5698f95943Fc52cC692D (`is_verified: true`) |
+| **Live Active Session Key Tx (`#5175058`)** | https://explorer-test.qday.info/tx/0x5b514a51dcd9c7f1e9cedc0b2aabf651a505a06c4eb200e22dd63cb40822be3c |
+| **Live 1-Tx Kill-Switch Revocation Tx** | https://explorer-test.qday.info/tx/0x5278655f1eb51689ac0c63d8ec8db4eacd86d764dfa263d54f2846ff5ed34d91 |
+| **1080p Demo Video (`MP4`)** | https://jesseforex42-a11y.github.io/aevum-pay-shield/aevumpayshield_demo_1080p.mp4 |
+| **1-Command Test Suite** | `npm install && npm test` (`8/8` Hardhat security & reentrancy tests passing in ~1s) |
+
 ---
 
 ## Problem Statement
