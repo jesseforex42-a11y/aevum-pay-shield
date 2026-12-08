@@ -1,0 +1,21 @@
+{
+  "network": "QDay Aevum Testnet",
+  "chainId": 44005,
+  "rpcUrl": "https://rpc-test.qday.info",
+  "explorerUrl": "https://explorer-test.qday.info",
+  "deployedAt": "2026-12-08T05:25:42.175Z",
+  "deployer": "0x3F8466026921ea4cB52C4b35b9009a587f588a34",
+  "tUSD8": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "contracts": {
+    "AgentIdentityRegistry": {
+      "address": "0xC23ff4df7EC12c424Dba5698f95943Fc52cC692D",
+      "deployTx": "0x6c9334697cd931389c427626e12e2f0ada5d7ed61992e125e2ae71150ef8a58a",
+      "explorerUrl": "https://explorer-test.qday.info/address/0xC23ff4df7EC12c424Dba5698f95943Fc52cC692D"
+    },
+    "AevumPayShieldVault": {
+      "address": "0x8D0819dADDcB60544f7e89C29aB7174EE769fcA0",
+      "deployTx": "0x58fffeec96649a8a2a24acf3c2c6b16838b77138bde15a91d23f407360927f50",
+      "explorerUrl": "https://explorer-test.qday.info/address/0x8D0819dADDcB60544f7e89C29aB7174EE769fcA0"
+    }
+  }
+}
